@@ -1,74 +1,53 @@
 import time
-
 from selenium import webdriver
-from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
-
+from selenium.webdriver.support import expected_conditions as EC
 from .config import get_settings
 
 settings = get_settings()
 
-email = settings.email
-password = settings.password
-
 driver = webdriver.Chrome()
-driver.maximize_window()
-wait = WebDriverWait(driver, 20)
+driver.get("https://ank.soara.mg/")
+wait = WebDriverWait(driver, 10)
 
-# Sélecteurs tolérants : on essaie plusieurs attributs possibles
-EMAIL_SELECTOR = (
-    "input[type='email'], input[name='email'], input[id*='email' i], "
-    "input[placeholder*='mail' i], input[autocomplete='username']"
-)
-PASSWORD_SELECTOR = "input[type='password']"
-BUTTON_XPATH = (
-    "//button[@type='submit' or contains(translate(., 'SECONNTR', 'seconntr'), 'connecter')]"
-)
 
 def run_auto():
     try:
-        driver.get("https://ank.soara.mg/login")
+        wait.until(
+            EC.element_to_be_clickable(
+                (By.XPATH, "//button[contains(., 'Se connecter')]")
+            )
+        ).click()
 
-        time.sleep(2)
-        print("URL :", driver.current_url)
-        print("Titre :", driver.title)
+        wait.until(
+            EC.visibility_of_element_located(
+                (By.CSS_SELECTOR, "input[placeholder='admin@exemple.com']")
+            )
+        ).send_keys(settings.first_name)
 
-        email_field = wait.until(
-            EC.visibility_of_element_located((By.CSS_SELECTOR, EMAIL_SELECTOR))
+        champs_mdp = driver.find_elements(
+            By.CSS_SELECTOR, "input[placeholder='********']"
         )
-        password_field = wait.until(
-            EC.visibility_of_element_located((By.CSS_SELECTOR, PASSWORD_SELECTOR))
-        )
+        champs_mdp.send_keys(settings.password)
 
-        email_field.clear()
-        email_field.send_keys(email)
-        password_field.clear()
-        password_field.send_keys(password)
+        wait.until(
+            EC.element_to_be_clickable(
+                (By.XPATH, "//button[contains(., 'Rejoindre Zavoka')]")
+            )
+        ).click()
 
-        login_button = wait.until(EC.element_to_be_clickable((By.XPATH, BUTTON_XPATH)))
-        login_button.click()
-
+        print("Admin arrive sur ça page")
         while True:
             time.sleep(1)
 
-    except TimeoutException:
-        # Sauvegarde ce que Selenium voit vraiment, pour trouver les bons sélecteurs
-        driver.save_screenshot("debug_login.png")
-        with open("debug_login.html", "w", encoding="utf-8") as f:
-            f.write(driver.page_source)
-        print("Élément introuvable. Fichiers créés : debug_login.png et debug_login.html")
-        print("URL :", driver.current_url)
-
     except KeyboardInterrupt:
-        print("\nArrêt demandé avec Ctrl + C.")
-
+        print("\nFermeture demandée...")
+    except Exception as e:
+        print(f"Erreur : {e}")
     finally:
         driver.quit()
 
 
 if __name__ == "__main__":
     run_auto()
-
-

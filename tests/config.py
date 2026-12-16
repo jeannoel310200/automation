@@ -7,13 +7,13 @@ from functools import lru_cache
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=os.getenv("ENV",".env"),extra="ignore")
 
+    first_name : str = Field(...,alias="FIRST_NAME")
+    last_name : str = Field(...,alias="FIRST_NAME")
+    profession : str = Field(...,alias="PROFESSION")
+    autre : str = Field(...,alias="AUTRE")
     email : str = Field(...,alias="EMAIL")
     password : str = Field(...,alias="PASSWORD")
 
-    zavoka_email : str = Field(...,alias="ZAVOKA_EMAIL")
-    zavoka_email_password : str = Field(...,alias="ZAVOKA_EMAIL_PASSWORD")
-    zavoka_first_name : str = Field(...,alias="ZAVOKA_FIRST_NAME")
-    zavoka_last_name : str = Field(...,alias="ZAVOKA_FIRST_NAME")
 
 @lru_cache
 def get_settings() -> Settings:

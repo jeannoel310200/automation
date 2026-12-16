@@ -16,9 +16,13 @@ driver.maximize_window()
 wait = WebDriverWait(driver, 20)
 
 
+BUTTON_XPATH_CREATE_AN_ACCOUNT = "//button[contains(., 'Créer un compte')]"
+
 FIRST_NAME_SELECTOR = "firstName"
 
 LAST_NAME_SELECTOR = "lastName"
+
+SEXE_SELECTOR = "gender"
 
 PROFESSION_SELECTOR = "profession"
 
@@ -34,13 +38,8 @@ CHECK_BOX_SELECTOR = (
     "input[type='checkbox']"
 )
 
-BUTTON_XPATH_CREATE_AN_ACCOUNT = (
-    "//button[@type='submit' or contains(translate(., 'SECONNTR', 'seconntr'), 'Créer un compte')]"
-)
 
-BUTTON_XPATH = (
-    "//button[@type='submit' or contains(translate(., 'SECONNTR', 'seconntr'), 'connecter')]"
-)
+BUTTON_XPATH_REGISTER = "//button[contains(., 'Rejoindre Zavoka')]"
 
 email = settings.zavoka_email
 password = settings.zavoka_email_password

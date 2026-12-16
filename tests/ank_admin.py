@@ -1,4 +1,5 @@
 import time
+import traceback
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -8,46 +9,62 @@ from .config import get_settings
 settings = get_settings()
 
 driver = webdriver.Chrome()
+driver.maximize_window()
 driver.get("https://ank.soara.mg/")
 wait = WebDriverWait(driver, 10)
+
+BTN_LOGIN=(
+    "//button[contains(., 'Se connecter')]"
+)
+
+EMAIL_SELECTOR=(
+    "input[placeholder='admin@exemple.com']"
+)
+
+PASSWORD_SELECTOR=(
+    "input[type='password']"
+)
+
+BTN_SUBMIT = (
+    "//button[contains(@class, 'submit')][contains(., 'Se connecter')]"
+)
 
 
 def run_auto():
     try:
         wait.until(
             EC.element_to_be_clickable(
-                (By.XPATH, "//button[contains(., 'Se connecter')]")
+                (By.XPATH, BTN_LOGIN)
             )
         ).click()
 
-        wait.until(
-            EC.visibility_of_element_located(
-                (By.CSS_SELECTOR, "input[placeholder='admin@exemple.com']")
-            )
-        ).send_keys(settings.first_name)
-
-        champs_mdp = driver.find_elements(
-            By.CSS_SELECTOR, "input[placeholder='********']"
+        email_field = wait.until(
+        EC.visibility_of_element_located((By.CSS_SELECTOR, EMAIL_SELECTOR))
         )
-        champs_mdp.send_keys(settings.password)
+        password_field = wait.until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, PASSWORD_SELECTOR))
+        )
 
-        wait.until(
-            EC.element_to_be_clickable(
-                (By.XPATH, "//button[contains(., 'Rejoindre Zavoka')]")
-            )
-        ).click()
+        email_field.clear()
+        email_field.send_keys(settings.admin_email)
+        password_field.clear()
+        password_field.send_keys(settings.admin_password)
 
-        print("Admin arrive sur ça page")
+        login_button = wait.until(EC.element_to_be_clickable((By.XPATH, BTN_SUBMIT)))
+        login_button.click()
+
+
+        print("Admin arrive sur ça page.")
         while True:
             time.sleep(1)
 
     except KeyboardInterrupt:
         print("\nFermeture demandée...")
-    except Exception as e:
-        print(f"Erreur : {e}")
+    except Exception:
+        traceback.print_exc()
     finally:
         driver.quit()
-
+    
 
 if __name__ == "__main__":
     run_auto()

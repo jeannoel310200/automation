@@ -10,6 +10,11 @@ class Settings(BaseSettings):
     email : str = Field(...,alias="EMAIL")
     password : str = Field(...,alias="PASSWORD")
 
+    zavoka_email : str = Field(...,alias="ZAVOKA_EMAIL")
+    zavoka_email_password : str = Field(...,alias="ZAVOKA_EMAIL_PASSWORD")
+    zavoka_first_name : str = Field(...,alias="ZAVOKA_FIRST_NAME")
+    zavoka_last_name : str = Field(...,alias="ZAVOKA_FIRST_NAME")
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
